@@ -48,7 +48,7 @@ class MissionNode(Node):
         self.state = 'STARTUP'
         self.cycle = 1
         self.pending_move = None
-        self.move_stage = 0  # 0: FWD1, 1: LEFT, 2: FWD2, 3: REV, 4: RIGHT
+        self.move_stage = 0  
 
         self.start_time_s = self._now_s()
         self.scan_start_s = 0.0
@@ -64,7 +64,7 @@ class MissionNode(Node):
         self.create_timer(0.1, self.tick)
 
         self.get_logger().info(
-            f'mission_node iniciado. Pausa inicial: {self.startup_delay_sec}s, '
+            f'Pausa inicial: {self.startup_delay_sec}s, '
             f'ciclos: {self.total_cycles}.'
         )
 
@@ -119,7 +119,7 @@ class MissionNode(Node):
                 self.get_logger().error(
                     f'[Ciclo {self.cycle}/{self.total_cycles}] '
                     f'Sin deteccion valida tras {self.scan_timeout_sec:.1f}s -> '
-                    f'RGB=ERR (permanece detenido esperando objeto valido...)'
+                    f'RGB=ERR (detenido esperando objeto valido...)'
                 )
 
         elif self.state == 'LED_HOLD':

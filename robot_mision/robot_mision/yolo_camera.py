@@ -8,7 +8,7 @@ from rclpy.node import Node
 from std_msgs.msg import Bool, Int32
 from ultralytics import YOLO
 
-# Clases COCO exigidas: oso de peluche, botella, taza, banana, celular
+# Clases COCO: oso de peluche, botella, taza, banana, celular
 VALID_CLASSES = [77, 39, 41, 46, 67]
 
 
@@ -22,7 +22,7 @@ class YoloCamera(Node):
         self.declare_parameter('imgsz', 320)
         self.declare_parameter('show_window', False)
         self.declare_parameter('infer_every_seconds', 0.35)
-        self.declare_parameter('always_active', False)  # True para probar solo; False con MissionNode
+        self.declare_parameter('always_active', False)  
 
         self.conf = float(self.get_parameter('confidence').value)
         self.imgsz = int(self.get_parameter('imgsz').value)
@@ -30,13 +30,11 @@ class YoloCamera(Node):
         self.interval = float(self.get_parameter('infer_every_seconds').value)
         self.always_active = bool(self.get_parameter('always_active').value)
 
-        # Contrato exacto con MissionNode
         self.pub_class = self.create_publisher(Int32, '/detected_class', 10)
         self.sub_enable = self.create_subscription(
             Bool, '/scan_enable', self.on_scan_enable, 10
         )
 
-        # Cámara USB
         cam_idx = int(self.get_parameter('camera_index').value)
         self.cap = cv2.VideoCapture(cam_idx, cv2.CAP_V4L2)
         if not self.cap.isOpened():
@@ -45,7 +43,7 @@ class YoloCamera(Node):
         self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
         self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
-        # Carga de modelo YOLO y warm-up en CPU
+        # Carga de modelo YOLO y warm-up 
         model_path = os.path.expanduser(str(self.get_parameter('model').value))
         self.get_logger().info(f'Cargando modelo YOLO desde {model_path}...')
         self.model = YOLO(model_path, task='detect')
@@ -67,7 +65,7 @@ class YoloCamera(Node):
             return
         new_state = bool(msg.data)
         if new_state and not self.scan_enabled:
-            # Limpiar frames viejos del buffer de la cámara USB
+            # Limpiar frames viejos del buffer de la cámara 
             for _ in range(4):
                 self.cap.grab()
             self.last_infer = 0.0

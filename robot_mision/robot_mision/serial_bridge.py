@@ -9,8 +9,6 @@ VALID_LEDS = {'1,0,0', '0,1,0', '0,0,1', '1,1,0', '0,1,1', '0,0,0'}
 
 
 class SerialBridge(Node):
-    """Unico dueno del puerto serial hacia la Raspberry Pi Pico."""
-
     def __init__(self):
         super().__init__('serial_bridge')
         self.declare_parameter('port', '/dev/ttyACM0')
@@ -23,15 +21,14 @@ class SerialBridge(Node):
         self.buffer = bytearray()
         self.last_attempt = -100.0
 
-        # Publicador (Pico -> ROS 2)
+        # Publicador 
         self.ticks_pub = self.create_publisher(Int32MultiArray, '/wheel_ticks', 10)
 
-        # Suscripciones (ROS 2 -> Pico)
+        # Suscripciones 
         self.create_subscription(String, '/motor_pwm', self.on_motor_pwm, 10)
         self.create_subscription(String, '/class_leds', self.on_class_leds, 10)
         self.create_subscription(String, '/rgb_state', self.on_rgb_state, 10)
 
-        # Lectura no bloqueante a 50 Hz
         self.create_timer(0.02, self.poll)
         self.get_logger().info(f'SerialBridge listo en {self.port} @ {self.baud}')
 
@@ -46,7 +43,6 @@ class SerialBridge(Node):
             )
             self.buffer.clear()
             self.get_logger().info(f'Pico conectada en {self.port}')
-            # Estado seguro al conectar
             self.send_line('PWM,0,0')
             self.send_line('LEDS,0,0,0')
             self.send_line('RGB,IDLE')

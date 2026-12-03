@@ -6,26 +6,24 @@ from std_msgs.msg import Bool, Int32MultiArray, String
 
 
 class OdometryNode(Node):
-    """Calcula /odom oficial y ejecuta el control de maniobras (FWD, REV, LEFT, RIGHT)."""
-
     def __init__(self):
         super().__init__('odometry_node')
 
-        # Parametros fisicos oficiales del informe
+        # Parametros fisicos oficiales 
         self.declare_parameter('wheel_radius', 0.0325)
         self.declare_parameter('wheel_base', 0.16858)
-        self.declare_parameter('ticks_per_rev', 422.4)  # en el codigo de Pico estaba como 408.3
+        self.declare_parameter('ticks_per_rev', 422.4)  
         self.declare_parameter('frame_id', 'odom')
         self.declare_parameter('child_frame_id', 'base_link')
 
         # Parametros de maniobra y control proporcional
-        self.declare_parameter('target_distance_m', 1.00)  # ~2069 cuentas; en el codigo de Pico estaba como META = 2000
-        self.declare_parameter('target_angle_deg', 90.0)   # ~274 cuentas/rueda con N = 422.4
+        self.declare_parameter('target_distance_m', 1.00)  
+        self.declare_parameter('target_angle_deg', 90.0)   
         self.declare_parameter('kp', 0.2)
         self.declare_parameter('base_pwm', 50.0)
         self.declare_parameter('turn_pwm', 40.0)
         self.declare_parameter('maneuver_timeout_s', 8.0)
-        self.declare_parameter('settle_time_s', 0.5)  # en el codigo de Pico estaba como sleep(1.5)
+        self.declare_parameter('settle_time_s', 0.5)  
 
         self.wheel_radius = float(self.get_parameter('wheel_radius').value)
         self.wheel_base = float(self.get_parameter('wheel_base').value)
@@ -72,7 +70,7 @@ class OdometryNode(Node):
         self.create_subscription(Int32MultiArray, '/wheel_ticks', self.on_ticks, 10)
         self.create_subscription(String, '/move_cmd', self.on_move_cmd, 10)
 
-        # Lazo de control a 50 Hz (0.02 s); en el codigo de Pico estaba como sleep(0.01)
+        # Lazo de control 
         self.create_timer(0.02, self.control_loop)
 
         self.get_logger().info(
@@ -165,7 +163,6 @@ class OdometryNode(Node):
 
         now_s = self._now_s()
 
-        # Pausa breve tras frenar para que el chasis termine de asentarse
         if self.settling:
             self._send_pwm(0.0, 0.0)
             if now_s - self.settle_start_s >= self.settle_time_s:
@@ -185,7 +182,6 @@ class OdometryNode(Node):
             self._send_pwm(0.0, 0.0)
             return
 
-        # Avance relativo en cuentas para el lazo proporcional (misma logica que pico2_1m.py)
         av_izq = self.curr_left - self.start_left
         av_der = self.curr_right - self.start_right
 
