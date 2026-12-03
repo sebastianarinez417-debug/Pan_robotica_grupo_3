@@ -9,12 +9,12 @@ def generate_launch_description():
     port_arg = DeclareLaunchArgument(
         'port',
         default_value='/dev/ttyACM0',
-        description='Puerto serial de la Pico (/dev/ttyACM0, /dev/ttyAMA0 o /tmp/ttyROS)'
+        description='Puerto serial de la Pico'
     )
     camera_index_arg = DeclareLaunchArgument(
         'camera_index',
         default_value='0',
-        description='Indice de la camara USB en /dev/video*'
+        description='Indice de la camara USB'
     )
     confidence_arg = DeclareLaunchArgument(
         'confidence',
@@ -24,7 +24,7 @@ def generate_launch_description():
     imgsz_arg = DeclareLaunchArgument(
         'imgsz',
         default_value='320',
-        description='Tamano de entrada para inferencia YOLO (320 o 416)'
+        description='Tamano de entrada para inferencia YOLO'
     )
     ticks_per_rev_arg = DeclareLaunchArgument(
         'ticks_per_rev',
